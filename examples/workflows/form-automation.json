@@ -1,0 +1,52 @@
+{
+  "id": "wf-form-automation-003",
+  "name": "User Registration and Input Automation Workflow",
+  "description": "Demonstrates form filling, button clicks, assertions, and dry-run verification",
+  "version": "1.0.0",
+  "configuration": {
+    "browserType": "chromium",
+    "headless": true,
+    "strategy": "dry-run",
+    "captureScreenshots": false
+  },
+  "steps": [
+    {
+      "id": "step-open-portal",
+      "name": "Open Application Registration Portal",
+      "type": "NAVIGATE",
+      "inputPayload": "https://example.com/register",
+      "timeoutMilliseconds": 10000
+    },
+    {
+      "id": "step-fill-fullname",
+      "name": "Fill Full Name Field",
+      "type": "TYPE",
+      "targetSelector": "#input-fullname",
+      "inputPayload": "Muhamad Reza Muktasib",
+      "timeoutMilliseconds": 5000
+    },
+    {
+      "id": "step-fill-email",
+      "name": "Fill Work Email Address",
+      "type": "TYPE",
+      "targetSelector": "#input-email",
+      "inputPayload": "engineer@open-source.org",
+      "timeoutMilliseconds": 5000
+    },
+    {
+      "id": "step-click-submit",
+      "name": "Click Submission Button",
+      "type": "CLICK",
+      "targetSelector": "button[type='submit']",
+      "timeoutMilliseconds": 5000
+    },
+    {
+      "id": "step-verify-success",
+      "name": "Verify Confirmation Banner Text",
+      "type": "ASSERT_TEXT",
+      "targetSelector": ".alert-success",
+      "inputPayload": "Registration confirmed",
+      "timeoutMilliseconds": 5000
+    }
+  ]
+}

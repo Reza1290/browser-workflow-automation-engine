@@ -1,0 +1,58 @@
+{
+  "id": "wf-ecommerce-search-002",
+  "name": "E-Commerce Product Search and Extraction Workflow",
+  "description": "Demonstrates navigation, element assertion, data extraction, and evaluation",
+  "version": "1.0.0",
+  "configuration": {
+    "browserType": "chromium",
+    "headless": true,
+    "strategy": "retry-with-backoff",
+    "maxRetries": 2,
+    "backoffFactor": 2,
+    "baseDelayMilliseconds": 500,
+    "captureScreenshots": true,
+    "screenshotDirectory": "./screenshots"
+  },
+  "steps": [
+    {
+      "id": "step-open-store",
+      "name": "Open Demonstration Domain",
+      "type": "NAVIGATE",
+      "inputPayload": "https://example.com",
+      "timeoutMilliseconds": 15000
+    },
+    {
+      "id": "step-verify-anchor",
+      "name": "Assert Documentation Link Available",
+      "type": "ASSERT_TEXT",
+      "targetSelector": "a",
+      "inputPayload": "Learn more",
+      "timeoutMilliseconds": 5000
+    },
+    {
+      "id": "step-extract-body-text",
+      "name": "Extract Explanatory Paragraph",
+      "type": "EXTRACT",
+      "targetSelector": "p[lang='en']",
+      "options": {
+        "variableName": "extractedParagraph"
+      },
+      "timeoutMilliseconds": 5000
+    },
+    {
+      "id": "step-evaluate-dimensions",
+      "name": "Extract Window Inner Dimensions",
+      "type": "EVALUATE_SCRIPT",
+      "inputPayload": "JSON.stringify({ width: window.innerWidth, height: window.innerHeight })",
+      "options": {
+        "variableName": "windowMetrics"
+      }
+    },
+    {
+      "id": "step-capture-proof",
+      "name": "Capture Page Screenshot Proof",
+      "type": "SCREENSHOT",
+      "inputPayload": "./screenshots/ecommerce_demo_result.png"
+    }
+  ]
+}
