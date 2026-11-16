@@ -1,0 +1,70 @@
+{
+  "id": "wf-wikipedia-research-001",
+  "name": "Wikipedia Design Patterns Research Workflow",
+  "description": "Automated workflow demonstrating navigation, input, extraction, and assertion on Wikipedia",
+  "version": "1.0.0",
+  "configuration": {
+    "browserType": "chromium",
+    "headless": true,
+    "viewportWidth": 1280,
+    "viewportHeight": 800,
+    "strategy": "fail-fast",
+    "captureScreenshots": true,
+    "screenshotDirectory": "./screenshots"
+  },
+  "steps": [
+    {
+      "id": "step-navigate-wiki",
+      "name": "Navigate to Wikipedia English Home",
+      "type": "NAVIGATE",
+      "inputPayload": "https://en.wikipedia.org",
+      "timeoutMilliseconds": 15000
+    },
+    {
+      "id": "step-type-search",
+      "name": "Enter Search Query into Search Input",
+      "type": "TYPE",
+      "targetSelector": "input[name='search']",
+      "inputPayload": "Software design pattern",
+      "timeoutMilliseconds": 10000
+    },
+    {
+      "id": "step-click-search",
+      "name": "Submit Search Form",
+      "type": "CLICK",
+      "targetSelector": "form#searchform button[type='submit'], button.cdx-search-input__end-button",
+      "timeoutMilliseconds": 10000
+    },
+    {
+      "id": "step-wait-heading",
+      "name": "Wait for Page Heading to Render",
+      "type": "WAIT",
+      "targetSelector": "#firstHeading",
+      "timeoutMilliseconds": 10000
+    },
+    {
+      "id": "step-assert-heading",
+      "name": "Assert First Heading Matches Software Design Pattern",
+      "type": "ASSERT_TEXT",
+      "targetSelector": "#firstHeading",
+      "inputPayload": "Software design pattern",
+      "timeoutMilliseconds": 10000
+    },
+    {
+      "id": "step-extract-title",
+      "name": "Extract Heading Text as Context Variable",
+      "type": "EXTRACT",
+      "targetSelector": "#firstHeading",
+      "options": {
+        "variableName": "pageTitle"
+      },
+      "timeoutMilliseconds": 10000
+    },
+    {
+      "id": "step-save-screenshot",
+      "name": "Capture Final Page Screenshot",
+      "type": "SCREENSHOT",
+      "inputPayload": "./screenshots/wikipedia_software_design_pattern.png"
+    }
+  ]
+}
