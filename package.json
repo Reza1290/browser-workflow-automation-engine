@@ -1,0 +1,45 @@
+{
+  "name": "browser-workflow-automation-engine",
+  "version": "1.0.0",
+  "description": "Production-grade browser workflow automation engine implementing Strategy, Factory Method, and Observer design patterns with TypeScript, Playwright, and Clean Code Architecture.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "workflow-engine": "./dist/presentation/cli/cli-runner.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "start": "tsx src/presentation/cli/cli-runner.ts",
+    "demo": "tsx examples/run-example.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run src/tests/unit",
+    "test:integration": "vitest run src/tests/integration"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "clean-architecture",
+    "design-patterns",
+    "strategy-pattern",
+    "factory-method-pattern",
+    "observer-pattern",
+    "workflow-automation",
+    "open-source"
+  ],
+  "author": "Muhamad Reza Muktasib",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.50.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
