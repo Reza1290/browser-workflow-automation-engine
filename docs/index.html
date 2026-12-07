@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser Workflow Automation Engine — Documentation</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #ffffff;
+      --bg-subtle: #f6f8fa;
+      --bg-inset: #eff2f5;
+      --border-default: #d0d7de;
+      --border-muted: #d8dee4;
+      --fg-default: #1f2328;
+      --fg-muted: #656d76;
+      --fg-accent: #0969da;
+      --bg-accent-subtle: #ddf4ff;
+      --border-accent-muted: rgba(84, 174, 255, 0.4);
+      --bg-success-subtle: #dafbe1;
+      --fg-success: #1a7f37;
+      --bg-attention-subtle: #fff8c5;
+      --fg-attention: #9a6700;
+      --code-bg: #f6f8fa;
+      --header-bg: #f6f8fa;
+      --sidebar-width: 280px;
+      --header-height: 60px;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0d1117;
+      --bg-subtle: #161b22;
+      --bg-inset: #010409;
+      --border-default: #30363d;
+      --border-muted: #21262d;
+      --fg-default: #e6edf3;
+      --fg-muted: #8b949e;
+      --fg-accent: #58a6ff;
+      --bg-accent-subtle: rgba(56, 139, 253, 0.15);
+      --border-accent-muted: rgba(56, 139, 253, 0.4);
+      --bg-success-subtle: rgba(46, 160, 67, 0.15);
+      --fg-success: #3fb950;
+      --bg-attention-subtle: rgba(187, 128, 9, 0.15);
+      --fg-attention: #d29922;
+      --code-bg: #161b22;
+      --header-bg: #161b22;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + 24px);
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--fg-default);
+      background-color: var(--bg-canvas);
+    }
+
+    /* Top Header */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--fg-default);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background-color: var(--bg-accent-subtle);
+      color: var(--fg-accent);
+      border: 1px solid var(--border-accent-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-canvas);
+      color: var(--fg-default);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-inset);
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      margin-top: var(--header-height);
+      min-height: calc(100vh - var(--header-height));
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background-color: var(--bg-subtle);
+      border-right: 1px solid var(--border-default);
+      overflow-y: auto;
+      padding: 20px 16px;
+    }
+
+    .nav-group {
+      margin-bottom: 20px;
+    }
+
+    .nav-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--fg-muted);
+      padding: 4px 8px;
+      margin-bottom: 4px;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 6px 8px;
+      font-size: 14px;
+      color: var(--fg-default);
+      text-decoration: none;
+      border-radius: 6px;
+      border-left: 2px solid transparent;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-inset);
+      color: var(--fg-accent);
+    }
+
+    .nav-link.active {
+      background-color: var(--bg-accent-subtle);
+      color: var(--fg-accent);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      max-width: 980px;
+      padding: 36px 48px 80px;
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--fg-default);
+      font-weight: 600;
+      margin-top: 28px;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin-top: 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    h2 {
+      font-size: 24px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-muted);
+      margin-top: 40px;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin-top: 24px;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    ul, ol {
+      padding-left: 24px;
+      margin-bottom: 16px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    a {
+      color: var(--fg-accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Code Blocks */
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 85%;
+      background-color: var(--code-bg);
+      padding: 0.2em 0.4em;
+      border-radius: 6px;
+      border: 1px solid var(--border-muted);
+    }
+
+    .code-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      background-color: var(--code-bg);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      border: none;
+      font-size: 100%;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-canvas);
+      color: var(--fg-muted);
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      color: var(--fg-default);
+      background-color: var(--bg-inset);
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 12px 16px;
+      border-radius: 6px;
+      border-left: 4px solid var(--fg-accent);
+      background-color: var(--bg-accent-subtle);
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .callout.note {
+      border-left-color: var(--fg-accent);
+      background-color: var(--bg-accent-subtle);
+    }
+
+    .callout.tip {
+      border-left-color: var(--fg-success);
+      background-color: var(--bg-success-subtle);
+    }
+
+    .callout-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 8px 12px;
+      border: 1px solid var(--border-default);
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--bg-subtle);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td {
+      background-color: var(--bg-subtle);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-subtle);
+      color: var(--fg-default);
+      margin-right: 6px;
+    }
+
+    .badge.domain {
+      background-color: var(--bg-accent-subtle);
+      color: var(--fg-accent);
+      border-color: var(--border-accent-muted);
+    }
+
+    .badge.app {
+      background-color: var(--bg-success-subtle);
+      color: var(--fg-success);
+      border-color: rgba(26, 127, 55, 0.3);
+    }
+
+    .badge.infra {
+      background-color: var(--bg-attention-subtle);
+      color: var(--fg-attention);
+      border-color: rgba(154, 103, 0, 0.3);
+    }
+
+    /* Diagram Container */
+    .diagram-card {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 20px;
+      margin: 16px 0 24px;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--fg-muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 24px 20px 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <a href="#overview" class="brand">
+      <span>Browser Workflow Automation Engine</span>
+      <span class="brand-badge">v1.0.0</span>
+    </a>
+    <div class="header-actions">
+      <button id="themeToggle" class="btn" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav-group">
+        <div class="nav-group-title">Getting Started</div>
+        <a href="#overview" class="nav-link">Overview</a>
+        <a href="#installation" class="nav-link">Installation</a>
+        <a href="#running" class="nav-link">How to Run</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Usage Guide</div>
+        <a href="#cli-usage" class="nav-link">CLI Reference</a>
+        <a href="#workflow-json" class="nav-link">Workflow JSON Schema</a>
+        <a href="#sdk-usage" class="nav-link">Programmatic SDK</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Architecture &amp; Class Diagrams</div>
+        <a href="#pattern-map" class="nav-link">Pattern Location Map</a>
+        <a href="#diagram-full" class="nav-link">Full Architecture Diagram</a>
+        <a href="#diagram-strategy" class="nav-link">1. Strategy Pattern</a>
+        <a href="#diagram-factory" class="nav-link">2. Factory Method Pattern</a>
+        <a href="#diagram-observer" class="nav-link">3. Observer Pattern</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Standards &amp; Open Source</div>
+        <a href="#standards" class="nav-link">ISO &amp; Interoperability</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <section id="overview">
+        <h1>Browser Workflow Automation Engine</h1>
+        <p>
+          A modular browser workflow automation engine built with <strong>TypeScript</strong>, <strong>Playwright</strong>, and <strong>Clean Code Architecture</strong>. It implements three Gang of Four (GoF) design patterns—<strong>Strategy</strong>, <strong>Factory Method</strong>, and <strong>Observer</strong>—with ISO 8601, ISO/IEC 25010, and POSIX.1-2017 compliance.
+        </p>
+        <div class="callout note">
+          <span class="callout-title">Design Goals</span>
+          Core business rules and pattern contracts live in <code>src/domain/</code> with zero external dependencies. Execution orchestration lives in <code>src/application/</code>, while Playwright drivers and file persistence live in <code>src/infrastructure/</code>.
+        </div>
+      </section>
+
+      <section id="installation">
+        <h2>Installation</h2>
+        <h3>Prerequisites</h3>
+        <ul>
+          <li><strong>Node.js</strong> &gt;= 20.0.0</li>
+          <li><strong>npm</strong> &gt;= 10.0.0</li>
+          <li><strong>Git</strong></li>
+        </ul>
+
+        <h3>Setup Steps</h3>
+        <div class="code-wrapper">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code># 1. Navigate to the project directory
+cd final-projects
+
+# 2. Install Node.js dependencies
+npm install
+
+# 3. Install Playwright Chromium binary
+npx playwright install chromium
+
+# 4. Compile TypeScript to JavaScript (dist/)
+npm run build</code></pre>
+        </div>
+      </section>
+
+      <section id="running">
+        <h2>How to Run</h2>
+        <p>After building the project, you can run automated tests, execute the programmatic demo, or launch workflows via the CLI.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Script</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>npm test</code></td>
+              <td><code>vitest run</code></td>
+              <td>Runs all unit and integration tests (26 tests across 4 suites).</td>
+            </tr>
+            <tr>
+              <td><code>npm run test:unit</code></td>
+              <td><code>vitest run src/tests/unit</code></td>
+              <td>Runs unit tests for Strategy, Factory Method, and Observer patterns.</td>
+            </tr>
+            <tr>
+              <td><code>npm run test:integration</code></td>
+              <td><code>vitest run src/tests/integration</code></td>
+              <td>Runs end-to-end tests with Simulated and Chromium browser sessions.</td>
+            </tr>
+            <tr>
+              <td><code>npm run demo</code></td>
+              <td><code>tsx examples/run-example.ts</code></td>
+              <td>Runs the programmatic SDK demo with a custom telemetry observer.</td>
+            </tr>
+            <tr>
+              <td><code>npm start -- --workflow &lt;path&gt;</code></td>
+              <td><code>tsx src/presentation/cli/cli-runner.ts</code></td>
+              <td>Executes a declarative JSON workflow from the CLI.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="cli-usage">
+        <h2>CLI Reference</h2>
+        <p>Run any JSON workflow file using <code>npm start --</code>:</p>
+        <div class="code-wrapper">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code># Run with default configuration from the JSON file
+npm start -- --workflow examples/workflows/e-commerce-search.json
+
+# Override strategy and export an ISO 8601 JSON audit report
+npm start -- --workflow examples/workflows/e-commerce-search.json --strategy retry-with-backoff --report reports/audit.json
+
+# Validate workflow syntax without launching a real browser (Dry-Run)
+npm start -- --workflow examples/workflows/form-automation.json --dry-run</code></pre>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Flag</th>
+              <th>Short</th>
+              <th>Description</th>
+              <th>Default</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--workflow &lt;path&gt;</code></td>
+              <td><code>-w</code></td>
+              <td>Path to the JSON workflow definition file.</td>
+              <td>Required</td>
+            </tr>
+            <tr>
+              <td><code>--strategy &lt;name&gt;</code></td>
+              <td><code>-s</code></td>
+              <td>Override execution strategy: <code>fail-fast</code>, <code>retry-with-backoff</code>, or <code>dry-run</code>.</td>
+              <td>Workflow config</td>
+            </tr>
+            <tr>
+              <td><code>--browser &lt;name&gt;</code></td>
+              <td><code>-b</code></td>
+              <td>Browser driver: <code>chromium</code>, <code>firefox</code>, <code>webkit</code>, or <code>simulated</code>.</td>
+              <td><code>chromium</code></td>
+            </tr>
+            <tr>
+              <td><code>--headless &lt;bool&gt;</code></td>
+              <td>-</td>
+              <td>Run browser in headless mode (<code>true</code> or <code>false</code>).</td>
+              <td><code>true</code></td>
+            </tr>
+            <tr>
+              <td><code>--dry-run</code></td>
+              <td>-</td>
+              <td>Shortcut to force <code>dry-run</code> strategy without browser launch.</td>
+              <td><code>false</code></td>
+            </tr>
+            <tr>
+              <td><code>--report &lt;path&gt;</code></td>
+              <td><code>-r</code></td>
+              <td>Output path for the JSON audit report.</td>
+              <td>None</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="workflow-json">
+        <h2>Workflow JSON Schema</h2>
+        <p>Workflows are defined declaratively in JSON. Supported step types are <code>NAVIGATE</code>, <code>CLICK</code>, <code>TYPE</code>, <code>EXTRACT</code>, <code>WAIT</code>, <code>SCREENSHOT</code>, <code>ASSERT_TEXT</code>, and <code>EVALUATE_SCRIPT</code>.</p>
+        <div class="code-wrapper">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>{
+  "id": "wf-example-001",
+  "name": "Example Domain Verification",
+  "version": "1.0.0",
+  "configuration": {
+    "browserType": "chromium",
+    "headless": true,
+    "strategy": "retry-with-backoff",
+    "maxRetries": 2,
+    "backoffFactor": 2,
+    "baseDelayMilliseconds": 500,
+    "captureScreenshots": true,
+    "screenshotDirectory": "./screenshots"
+  },
+  "steps": [
+    {
+      "id": "step-1",
+      "name": "Open Example Domain",
+      "type": "NAVIGATE",
+      "inputPayload": "https://example.com"
+    },
+    {
+      "id": "step-2",
+      "name": "Extract Paragraph Text",
+      "type": "EXTRACT",
+      "targetSelector": "p[lang='en']",
+      "options": { "variableName": "summaryText" }
+    },
+    {
+      "id": "step-3",
+      "name": "Assert Link Text",
+      "type": "ASSERT_TEXT",
+      "targetSelector": "a",
+      "inputPayload": "Learn more"
+    }
+  ]
+}</code></pre>
+        </div>
+      </section>
+
+      <section id="sdk-usage">
+        <h2>Programmatic SDK</h2>
+        <p>You can embed the engine into any TypeScript or Node.js application and attach custom observers, strategies, or step handlers.</p>
+        <div class="code-wrapper">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>import {
+  WorkflowEngine,
+  StandardStepHandlerFactory,
+  DynamicBrowserFactory,
+  FileWorkflowRepository,
+  StrategyRegistry
+} from './src/index.js';
+
+const repository = new FileWorkflowRepository();
+const workflow = repository.loadFromFile('./examples/workflows/e-commerce-search.json');
+
+const engine = new WorkflowEngine({
+  browserFactory: new DynamicBrowserFactory('chromium'),
+  stepHandlerFactory: new StandardStepHandlerFactory(),
+  strategyRegistry: new StrategyRegistry(),
+  enableConsoleLog: true,
+  jsonReportPath: './reports/execution.json'
+});
+
+const result = await engine.executeWorkflow(workflow);
+console.log(result.status, result.extractedArtifacts);</code></pre>
+        </div>
+      </section>
+
+      <section id="pattern-map">
+        <h2>Pattern Location Map (Clean Architecture)</h2>
+        <p>The table below maps where each design pattern's contract (interface) and concrete implementations reside across the Clean Architecture layers:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Design Pattern</th>
+              <th>Role</th>
+              <th>Layer</th>
+              <th>File Path</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="3"><strong>Strategy</strong></td>
+              <td>Strategy Interface</td>
+              <td><span class="badge domain">Domain</span></td>
+              <td><code>src/domain/strategies/workflow-execution-strategy.interface.ts</code></td>
+            </tr>
+            <tr>
+              <td>Concrete Strategies</td>
+              <td><span class="badge app">Application</span></td>
+              <td><code>src/application/strategies/fail-fast-strategy.ts</code><br><code>src/application/strategies/retry-with-backoff-strategy.ts</code><br><code>src/application/strategies/dry-run-strategy.ts</code></td>
+            </tr>
+            <tr>
+              <td>Context &amp; Registry</td>
+              <td><span class="badge app">Application</span></td>
+              <td><code>src/application/strategies/strategy-registry.ts</code><br><code>src/application/engine/workflow-engine.ts</code></td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>Factory Method</strong></td>
+              <td>Creator Interfaces</td>
+              <td><span class="badge domain">Domain</span></td>
+              <td><code>src/domain/factories/step-handler-factory.interface.ts</code><br><code>src/domain/factories/browser-factory.interface.ts</code></td>
+            </tr>
+            <tr>
+              <td>Concrete Step Factory &amp; Products</td>
+              <td><span class="badge infra">Infrastructure</span></td>
+              <td><code>src/infrastructure/factories/steps/standard-step-handler-factory.ts</code><br><code>src/infrastructure/step-handlers/*.ts</code></td>
+            </tr>
+            <tr>
+              <td>Concrete Browser Factories &amp; Products</td>
+              <td><span class="badge infra">Infrastructure</span></td>
+              <td><code>src/infrastructure/factories/browser/playwright-browser-factory.ts</code><br><code>src/infrastructure/factories/browser/chromium-browser-factory.ts</code><br><code>src/infrastructure/factories/browser/firefox-browser-factory.ts</code><br><code>src/infrastructure/factories/browser/webkit-browser-factory.ts</code><br><code>src/infrastructure/factories/browser/simulated-browser-factory.ts</code></td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>Observer</strong></td>
+              <td>Subject &amp; Observer Interfaces</td>
+              <td><span class="badge domain">Domain</span></td>
+              <td><code>src/domain/observers/workflow-subject.interface.ts</code><br><code>src/domain/observers/workflow-observer.interface.ts</code><br><code>src/domain/events/workflow-event.interface.ts</code></td>
+            </tr>
+            <tr>
+              <td>Concrete Subject</td>
+              <td><span class="badge app">Application</span></td>
+              <td><code>src/application/observers/workflow-event-broadcaster.ts</code></td>
+            </tr>
+            <tr>
+              <td>Concrete Observers</td>
+              <td><span class="badge app">Application</span></td>
+              <td><code>src/application/observers/console-logger-observer.ts</code><br><code>src/application/observers/metrics-collector-observer.ts</code><br><code>src/application/observers/artifact-screenshot-observer.ts</code><br><code>src/application/observers/json-reporter-observer.ts</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="diagram-full">
+        <h2>Full Architecture Class Diagram</h2>
+        <p>This high-level class diagram shows how <code>WorkflowEngine</code> (Application) orchestrates all three patterns through Domain abstractions, while Infrastructure supplies concrete Playwright drivers and step handlers.</p>
+        <div class="diagram-card">
+          <div class="mermaid">
+classDiagram
+    direction TB
+
+    namespace Presentation {
+        class CliRunner {
+            +main() Promise~void~
+        }
+    }
+
+    namespace Application {
+        class WorkflowEngine {
+            -browserFactory: IBrowserFactory
+            -stepHandlerFactory: IStepHandlerFactory
+            -strategyRegistry: StrategyRegistry
+            +executeWorkflow(workflow) Promise~WorkflowExecutionResult~
+        }
+        class StrategyRegistry {
+            -strategies: Map~string, IWorkflowExecutionStrategy~
+            +resolveStrategy(name) IWorkflowExecutionStrategy
+        }
+        class WorkflowEventBroadcaster {
+            -observers: Set~IWorkflowObserver~
+            +attach(observer) void
+            +notify(event) Promise~void~
+        }
+    }
+
+    namespace Domain {
+        class Workflow {
+            +id: string
+            +name: string
+            +configuration: WorkflowConfiguration
+            +getSteps() ReadonlyArray~WorkflowStep~
+        }
+        class IWorkflowExecutionStrategy {
+            &lt;&lt;interface&gt;&gt;
+            +execute(context, steps) Promise~WorkflowExecutionResult~
+        }
+        class IStepHandlerFactory {
+            &lt;&lt;interface&gt;&gt;
+            +createHandler(stepType) IStepHandler
+        }
+        class IBrowserFactory {
+            &lt;&lt;interface&gt;&gt;
+            +createBrowserSession(options) Promise~IBrowserSession~
+        }
+        class IWorkflowSubject {
+            &lt;&lt;interface&gt;&gt;
+            +attach(observer) void
+            +notify(event) Promise~void~
+        }
+        class IWorkflowObserver {
+            &lt;&lt;interface&gt;&gt;
+            +update(event) Promise~void~
+        }
+    }
+
+    namespace Infrastructure {
+        class StandardStepHandlerFactory {
+            +createHandler(stepType) IStepHandler
+        }
+        class DynamicBrowserFactory {
+            +createBrowserSession(options) Promise~IBrowserSession~
+        }
+    }
+
+    CliRunner --> WorkflowEngine : invokes
+    WorkflowEngine --> Workflow : orchestrates
+    WorkflowEngine --> StrategyRegistry : resolves strategy
+    WorkflowEngine --> IBrowserFactory : uses
+    WorkflowEngine --> IStepHandlerFactory : uses
+    WorkflowEngine --> IWorkflowSubject : broadcasts via
+    StrategyRegistry o-- IWorkflowExecutionStrategy
+    IWorkflowSubject <|.. WorkflowEventBroadcaster
+    WorkflowEventBroadcaster o-- IWorkflowObserver
+    IStepHandlerFactory <|.. StandardStepHandlerFactory
+    IBrowserFactory <|.. DynamicBrowserFactory
+          </div>
+          <div class="diagram-caption">Figure 1: Clean Architecture Overview showing where Strategy, Factory Method, and Observer connect to WorkflowEngine.</div>
+        </div>
+      </section>
+
+      <section id="diagram-strategy">
+        <h2>1. Strategy Pattern Class Diagram</h2>
+        <p><strong>Location:</strong> Interface in <code>src/domain/strategies/</code>, concrete algorithms in <code>src/application/strategies/</code>.</p>
+        <div class="diagram-card">
+          <div class="mermaid">
+classDiagram
+    class WorkflowEngine {
+        -strategyRegistry: StrategyRegistry
+        +executeWorkflow(workflow) Promise~WorkflowExecutionResult~
+    }
+
+    class StrategyRegistry {
+        -strategies: Map~string, IWorkflowExecutionStrategy~
+        +registerStrategy(strategy) void
+        +resolveStrategy(strategyName) IWorkflowExecutionStrategy
+    }
+
+    class IWorkflowExecutionStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +getName() string
+        +execute(context, steps) Promise~WorkflowExecutionResult~
+    }
+
+    class FailFastExecutionStrategy {
+        +getName() string
+        +execute(context, steps) Promise~WorkflowExecutionResult~
+    }
+
+    class RetryWithBackoffExecutionStrategy {
+        -maxRetries: number
+        -backoffFactor: number
+        -baseDelayMilliseconds: number
+        +getName() string
+        +execute(context, steps) Promise~WorkflowExecutionResult~
+    }
+
+    class DryRunExecutionStrategy {
+        +getName() string
+        +execute(context, steps) Promise~WorkflowExecutionResult~
+        -validateStep(step) string
+    }
+
+    WorkflowEngine --> StrategyRegistry : uses
+    StrategyRegistry o-- IWorkflowExecutionStrategy : manages
+    IWorkflowExecutionStrategy <|.. FailFastExecutionStrategy : implements
+    IWorkflowExecutionStrategy <|.. RetryWithBackoffExecutionStrategy : implements
+    IWorkflowExecutionStrategy <|.. DryRunExecutionStrategy : implements
+          </div>
+          <div class="diagram-caption">Figure 2: Strategy Pattern — swappable workflow execution algorithms.</div>
+        </div>
+      </section>
+
+      <section id="diagram-factory">
+        <h2>2. Factory Method Pattern Class Diagram</h2>
+        <p><strong>Location:</strong> Creator interfaces in <code>src/domain/factories/</code>, concrete factories and products in <code>src/infrastructure/factories/</code> and <code>src/infrastructure/step-handlers/</code>.</p>
+
+        <h3>2A. Step Handler Factory</h3>
+        <div class="diagram-card">
+          <div class="mermaid">
+classDiagram
+    class IStepHandlerFactory {
+        &lt;&lt;interface&gt;&gt;
+        +createHandler(stepType) IStepHandler
+    }
+
+    class StandardStepHandlerFactory {
+        -customHandlers: Map~string, Function~
+        +createHandler(stepType) IStepHandler
+        +registerCustomHandler(customType, creator) void
+    }
+
+    class IStepHandler {
+        &lt;&lt;interface&gt;&gt;
+        +execute(step, context) Promise~StepExecutionResult~
+    }
+
+    class BaseStepHandler {
+        &lt;&lt;abstract&gt;&gt;
+        #executeInternal(step, context)* Promise~unknown~
+        +execute(step, context) Promise~StepExecutionResult~
+    }
+
+    class NavigateStepHandler {
+        #executeInternal(step, context) Promise~string~
+    }
+    class ClickStepHandler {
+        #executeInternal(step, context) Promise~string~
+    }
+    class TypeStepHandler {
+        #executeInternal(step, context) Promise~string~
+    }
+    class ExtractStepHandler {
+        #executeInternal(step, context) Promise~string~
+    }
+    class WaitStepHandler {
+        #executeInternal(step, context) Promise~number~
+    }
+    class ScreenshotStepHandler {
+        #executeInternal(step, context) Promise~string~
+    }
+    class AssertStepHandler {
+        #executeInternal(step, context) Promise~boolean~
+    }
+    class EvaluateStepHandler {
+        #executeInternal(step, context) Promise~unknown~
+    }
+
+    IStepHandlerFactory <|.. StandardStepHandlerFactory
+    StandardStepHandlerFactory ..> IStepHandler : creates
+    IStepHandler <|.. BaseStepHandler
+    BaseStepHandler <|-- NavigateStepHandler
+    BaseStepHandler <|-- ClickStepHandler
+    BaseStepHandler <|-- TypeStepHandler
+    BaseStepHandler <|-- ExtractStepHandler
+    BaseStepHandler <|-- WaitStepHandler
+    BaseStepHandler <|-- ScreenshotStepHandler
+    BaseStepHandler <|-- AssertStepHandler
+    BaseStepHandler <|-- EvaluateStepHandler
+          </div>
+          <div class="diagram-caption">Figure 3: Factory Method Pattern (Part A) — Step Handler instantiation.</div>
+        </div>
+
+        <h3>2B. Browser Session Factory</h3>
+        <div class="diagram-card">
+          <div class="mermaid">
+classDiagram
+    class IBrowserFactory {
+        &lt;&lt;interface&gt;&gt;
+        +createBrowserSession(options) Promise~IBrowserSession~
+    }
+
+    class PlaywrightBrowserFactory {
+        &lt;&lt;abstract&gt;&gt;
+        #getBrowserType()* BrowserType
+        #getLaunchArgs() string[]
+        #launchBrowser(browserType, config) Promise~Browser~
+        +createBrowserSession(options) Promise~IBrowserSession~
+    }
+
+    class ChromiumBrowserFactory {
+        #getBrowserType() BrowserType
+        #launchBrowser(browserType, config) Promise~Browser~
+    }
+    class FirefoxBrowserFactory {
+        #getBrowserType() BrowserType
+    }
+    class WebKitBrowserFactory {
+        #getBrowserType() BrowserType
+    }
+    class SimulatedBrowserFactory {
+        +createBrowserSession() Promise~IBrowserSession~
+    }
+    class DynamicBrowserFactory {
+        +createBrowserSession(options) Promise~IBrowserSession~
+        +resolveFactory(browserType) IBrowserFactory
+    }
+
+    class IBrowserSession {
+        &lt;&lt;interface&gt;&gt;
+        +navigate(url, timeoutMs) Promise~void~
+        +click(selector, timeoutMs) Promise~void~
+        +type(selector, text, timeoutMs) Promise~void~
+        +extractText(selector, timeoutMs) Promise~string~
+        +takeScreenshot(path, fullPage) Promise~string~
+        +close() Promise~void~
+    }
+
+    class PlaywrightBrowserSession
+    class SimulatedBrowserSession
+
+    IBrowserFactory <|.. PlaywrightBrowserFactory
+    IBrowserFactory <|.. SimulatedBrowserFactory
+    IBrowserFactory <|.. DynamicBrowserFactory
+    PlaywrightBrowserFactory <|-- ChromiumBrowserFactory
+    PlaywrightBrowserFactory <|-- FirefoxBrowserFactory
+    PlaywrightBrowserFactory <|-- WebKitBrowserFactory
+    DynamicBrowserFactory ..> IBrowserFactory : resolves
+    IBrowserSession <|.. PlaywrightBrowserSession
+    IBrowserSession <|.. SimulatedBrowserSession
+    PlaywrightBrowserFactory ..> PlaywrightBrowserSession : creates
+    SimulatedBrowserFactory ..> SimulatedBrowserSession : creates
+          </div>
+          <div class="diagram-caption">Figure 4: Factory Method Pattern (Part B) — Browser Session instantiation.</div>
+        </div>
+      </section>
+
+      <section id="diagram-observer">
+        <h2>3. Observer Pattern Class Diagram</h2>
+        <p><strong>Location:</strong> Contracts in <code>src/domain/observers/</code> and <code>src/domain/events/</code>; Subject and concrete subscribers in <code>src/application/observers/</code>.</p>
+        <div class="diagram-card">
+          <div class="mermaid">
+classDiagram
+    class IWorkflowSubject {
+        &lt;&lt;interface&gt;&gt;
+        +attach(observer) void
+        +detach(observer) void
+        +notify(event) Promise~void~
+        +getObservers() ReadonlyArray~IWorkflowObserver~
+    }
+
+    class WorkflowEventBroadcaster {
+        -observers: Set~IWorkflowObserver~
+        +attach(observer) void
+        +detach(observer) void
+        +notify(event) Promise~void~
+        +getObservers() ReadonlyArray~IWorkflowObserver~
+    }
+
+    class IWorkflowObserver {
+        &lt;&lt;interface&gt;&gt;
+        +getName() string
+        +update(event) Promise~void~
+    }
+
+    class IWorkflowEvent {
+        &lt;&lt;interface&gt;&gt;
+        +eventId: string
+        +eventType: WorkflowEventType
+        +workflowId: string
+        +stepId?: string
+        +timestamp: IsoTimestamp
+        +payload: unknown
+    }
+
+    class ConsoleLoggerObserver {
+        +getName() string
+        +update(event) void
+    }
+
+    class MetricsCollectorObserver {
+        -stepDurations: number[]
+        +getName() string
+        +update(event) void
+        +generateReport() PerformanceMetricsReport
+    }
+
+    class ArtifactScreenshotObserver {
+        -browserSession: IBrowserSession
+        -outputDirectory: string
+        +getName() string
+        +update(event) Promise~void~
+    }
+
+    class JsonReporterObserver {
+        -targetFilePath?: string
+        -eventLogs: Array
+        +getName() string
+        +update(event) void
+    }
+
+    IWorkflowSubject <|.. WorkflowEventBroadcaster
+    WorkflowEventBroadcaster o-- IWorkflowObserver : notifies
+    WorkflowEventBroadcaster ..> IWorkflowEvent : dispatches
+    IWorkflowObserver <|.. ConsoleLoggerObserver
+    IWorkflowObserver <|.. MetricsCollectorObserver
+    IWorkflowObserver <|.. ArtifactScreenshotObserver
+    IWorkflowObserver <|.. JsonReporterObserver
+          </div>
+          <div class="diagram-caption">Figure 5: Observer Pattern — decoupled event broadcasting and telemetry.</div>
+        </div>
+      </section>
+
+      <section id="standards">
+        <h2>Standards &amp; Open Source Interoperability</h2>
+        <ul>
+          <li><strong>ISO 8601</strong>: All timestamps in logs, events, and JSON reports are enforced via <code>IsoTimestamp</code> (<code>YYYY-MM-DDTHH:mm:ss.sssZ</code>).</li>
+          <li><strong>ISO/IEC 25010</strong>: Clean layered architecture supporting Maintainability, Reliability, Portability, and Performance Efficiency.</li>
+          <li><strong>POSIX.1-2017 Exit Codes</strong>: Standardized CLI exit codes (<code>0</code> Success, <code>1</code> Execution Failure, <code>2</code> Validation Failure, <code>3</code> Configuration Error, <code>4</code> File Not Found).</li>
+          <li><strong>Open Source Extension Points</strong>: Plug in custom strategies via <code>StrategyRegistry.registerStrategy()</code>, custom steps via <code>StandardStepHandlerFactory.registerCustomHandler()</code>, and custom telemetry via <code>WorkflowEngineOptions.customObservers</code>.</li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggle');
+
+    function initMermaid(theme) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+    }
+
+    // Store raw mermaid definitions so theme switching can re-render cleanly
+    const mermaidNodes = document.querySelectorAll('.mermaid');
+    mermaidNodes.forEach((node) => {
+      node.setAttribute('data-diagram', node.textContent.trim());
+    });
+
+    async function renderMermaidDiagrams() {
+      for (const node of mermaidNodes) {
+        const def = node.getAttribute('data-diagram');
+        node.removeAttribute('data-processed');
+        node.textContent = def;
+      }
+      await mermaid.run({ nodes: mermaidNodes });
+    }
+
+    initMermaid('light');
+    renderMermaidDiagrams();
+
+    themeToggleBtn.addEventListener('click', async () => {
+      const nextTheme = htmlEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      htmlEl.setAttribute('data-theme', nextTheme);
+      themeToggleBtn.textContent = nextTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+      initMermaid(nextTheme);
+      await renderMermaidDiagrams();
+    });
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.nextElementSibling.innerText;
+        await navigator.clipboard.writeText(code);
+        const original = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1500);
+      });
+    });
+
+    // Active sidebar link on scroll
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('main section');
+
+    window.addEventListener('scroll', () => {
+      let currentId = '';
+      sections.forEach((sec) => {
+        const top = sec.offsetTop - 120;
+        if (window.scrollY >= top) {
+          currentId = sec.getAttribute('id');
+        }
+      });
+      navLinks.forEach((link) => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + currentId) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
